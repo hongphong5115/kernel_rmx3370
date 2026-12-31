@@ -1,15 +1,15 @@
-## Change and motivation
+## What changed?
 
-<!-- Link the issue and describe what a user will observe. -->
+<!-- Link the issue and explain what a user can do differently after this change. -->
 
-## Scope
+## Compatibility
 
-<!-- Subsystem, config, affected firmware and any boot image changes. -->
+<!-- Name the subsystem, config and firmware. List any changes to the boot image or installer. -->
 
-## Verification
+## Checks
 
-<!-- List the exact checks and outcomes. Distinguish local checks from device tests. -->
+<!-- For a kernel patch, give the compiler, defconfig and build result. List device tests separately. For a documentation change, list the links and examples you checked. -->
 
-- [ ] I checked the diff for unrelated files, credentials and personal data.
-- [ ] I described compatibility risks and anything I could not test.
-- [ ] I updated related docs and translations where needed.
+- [ ] I reviewed the diff for unrelated files, private logs and credentials.
+- [ ] I described any risks and noted what I could not test.
+- [ ] I updated the relevant documentation and translations.

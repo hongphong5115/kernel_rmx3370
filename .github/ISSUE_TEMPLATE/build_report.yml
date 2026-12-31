@@ -1,0 +1,51 @@
+name: Build failure
+description: Report a compiler, dependency or packaging error.
+title: "[Build] "
+labels: ["build", "bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Check the [ARM64 build guide](https://github.com/hongphong5115/kernel_rmx3370/blob/main/Documentation/rmx3370/build.md) first. For vulnerabilities, use [private reporting](https://github.com/hongphong5115/kernel_rmx3370/security/advisories/new).
+  - type: dropdown
+    id: target
+    attributes:
+      label: What were you building?
+      options:
+        - Kernel Image
+        - Header installation
+        - AnyKernel3 ZIP
+        - GitHub Actions
+        - Other
+    validations:
+      required: true
+  - type: input
+    id: revision
+    attributes:
+      label: Source tag or commit
+      placeholder: "v1.0.0 or a commit SHA"
+    validations:
+      required: true
+  - type: textarea
+    id: environment
+    attributes:
+      label: Build environment
+      description: Include the compiler version, defconfig and host OS. For GitHub Actions, link the failed run.
+    validations:
+      required: true
+  - type: textarea
+    id: command
+    attributes:
+      label: Failing command or workflow step
+      description: Remove tokens, private paths and signing information.
+      render: text
+    validations:
+      required: true
+  - type: textarea
+    id: first-error
+    attributes:
+      label: First error
+      description: Include just enough surrounding lines to show where the failure started.
+      render: text
+    validations:
+      required: true
