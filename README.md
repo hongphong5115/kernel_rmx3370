@@ -31,7 +31,7 @@ Custom Linux `4.19.157` kernel for **Realme GT Neo 2 (`RMX3370` / `SM8250` / `bi
 > Releases are distributed as **Image-only AnyKernel3 zips** to preserve your ROM region's stock `dtb`, `dtbo`, and `ramdisk`.
 
 1. Download `kernel_rmx3370-rui4-4.19.157.zip` from [Releases](https://github.com/hongphong5115/kernel_rmx3370/releases/latest) and verify `SHA256SUMS.txt`.
-2. **Recommended (Booted Android OS):** Flash directly in **SukiSU Manager** (set KPM to `Theo Kernel`) and reboot.
+2. **Recommended (Booted Android OS):** Flash directly in **SukiSU Manager** (set KPM to `Kernel`) and reboot.
 3. If you use **NoMount**, install the matching **NoMount `v2.4.1`** userspace module.
 
 *(For TWRP F2FS safety and Qualcomm EDL 9008 rescue instructions, see [`rmx3370_misc`](https://github.com/hongphong5115/rmx3370_misc#flashing--recovery-notes).)*
