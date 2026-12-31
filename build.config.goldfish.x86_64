@@ -1,3 +1,4 @@
+# The 64-bit Ranchu target writes bzImage in the shared arch/x86 boot directory.
 ARCH=x86_64
 BRANCH=android-4.4
 CROSS_COMPILE=x86_64-linux-android-
