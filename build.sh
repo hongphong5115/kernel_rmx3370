@@ -1,4 +1,6 @@
 #!/bin/bash
+# This legacy helper clears out/ and packages Image, dtb and dtbo.img.
+# For the Image-only release path, see .github/workflows/build.yml.
 
 # Kernel source path
 KERNEL_ROOT=$PWD
