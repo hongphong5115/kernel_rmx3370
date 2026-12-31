@@ -1,3 +1,4 @@
+# This variant takes its artifact paths from build.config.x86_64 and its defconfig from GKI.
 . ${ROOT_DIR}/${KERNEL_DIR}/build.config.common
 . ${ROOT_DIR}/${KERNEL_DIR}/build.config.x86_64
 . ${ROOT_DIR}/${KERNEL_DIR}/build.config.gki
