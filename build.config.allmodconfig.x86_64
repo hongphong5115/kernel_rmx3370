@@ -1,3 +1,4 @@
+# The x86_64 fragment selects the compiler and bzImage output for this module build.
 . ${ROOT_DIR}/${KERNEL_DIR}/build.config.common
 . ${ROOT_DIR}/${KERNEL_DIR}/build.config.x86_64
 . ${ROOT_DIR}/${KERNEL_DIR}/build.config.allmodconfig
