@@ -1,3 +1,4 @@
+# This combines ARM64 cross tools with the shared GKI KASAN hook for memory diagnostics.
 . ${ROOT_DIR}/${KERNEL_DIR}/build.config.common
 . ${ROOT_DIR}/${KERNEL_DIR}/build.config.aarch64
 . ${ROOT_DIR}/${KERNEL_DIR}/build.config.gki_kasan
