@@ -1,3 +1,5 @@
+# This Android tree expects its own LLVM prebuilts. See .github/workflows/build.yml
+# for the standalone RMX3370 Clang toolchain.
 BRANCH=android-4.19-stable
 KMI_GENERATION=0
 
