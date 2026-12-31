@@ -1,3 +1,4 @@
+# The Android build wrapper checks the resulting configuration against gki_defconfig.
 DEFCONFIG=gki_defconfig
 POST_DEFCONFIG_CMDS="check_defconfig"
 
