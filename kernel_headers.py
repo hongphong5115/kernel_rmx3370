@@ -26,6 +26,8 @@ import subprocess
 import sys
 
 
+# Android.bp loads the generated ARM and ARM64 blueprints. Review header
+# list changes alongside the exported UAPI files before refreshing them.
 def gen_version_h(verbose, gen_dir, version_makefile):
   """Generate linux/version.h
 
