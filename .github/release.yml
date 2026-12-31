@@ -1,0 +1,30 @@
+# GitHub uses these categories when a maintainer selects Generate release notes.
+changelog:
+  categories:
+    - title: Breaking changes
+      labels:
+        - "breaking-change"
+    - title: Fixes
+      labels:
+        - "bug"
+        - "regression"
+    - title: Features
+      labels:
+        - "enhancement"
+    - title: Build and release
+      labels:
+        - "build"
+        - "release"
+    - title: Documentation
+      labels:
+        - "documentation"
+    - title: Boot and installation
+      labels:
+        - "area/boot"
+    - title: Display and power
+      labels:
+        - "area/display"
+        - "area/power"
+    - title: Other changes
+      labels:
+        - "*"

@@ -1,0 +1,10 @@
+# GitHub configuration and release review
+/.github/CODEOWNERS @hongphong5115
+/.github/ISSUE_TEMPLATE/ @hongphong5115
+/.github/PULL_REQUEST_TEMPLATE.md @hongphong5115
+/.github/release.yml @hongphong5115
+/.github/RELEASING.md @hongphong5115
+
+# Packaging inputs and publishing scripts
+/.github/workflows/ @hongphong5115
+/build.sh @hongphong5115
