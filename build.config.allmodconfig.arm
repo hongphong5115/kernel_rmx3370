@@ -1,3 +1,4 @@
+# The ARM fragment supplies the 32-bit compiler before the shared module overrides.
 . ${ROOT_DIR}/${KERNEL_DIR}/build.config.common
 . ${ROOT_DIR}/${KERNEL_DIR}/build.config.arm
 . ${ROOT_DIR}/${KERNEL_DIR}/build.config.allmodconfig
