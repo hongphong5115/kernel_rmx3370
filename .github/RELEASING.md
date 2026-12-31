@@ -4,9 +4,11 @@ The release tag identifies the RMX3370 package. The Linux version and the versio
 
 ## Before creating a tag
 
-[CI](https://github.com/hongphong5115/kernel_rmx3370/actions/workflows/ci.yml) runs on pull requests to `main`, pushes to `main` and manual runs. Open the run for the **exact commit** you intend to tag. The [tag rule](https://github.com/hongphong5115/kernel_rmx3370/rules/30991807) requires **Documentation** and **Kernel Image** for `v*` tags except those matching `*-rc*`. On another branch, select **Run workflow** in CI and choose that branch before tagging.
+[CI](https://github.com/hongphong5115/kernel_rmx3370/actions/workflows/ci.yml) runs on pull requests to `main`, pushes to `main` and manual runs. Open the run for the **exact commit** you intend to tag. The [tag rule](https://github.com/hongphong5115/kernel_rmx3370/rules/30991807) requires **Documentation**, **Sphinx compatibility** and **Kernel Image** for `v*` tags except those matching `*-rc*`. On another branch, select **Run workflow** in CI and choose that branch before tagging.
 
 CI compiles the ARM64 Image with `vendor/kona-perf_defconfig` and checks the boot header. KPM and AnyKernel3 packaging stay in the [release workflow](workflows/build.yml).
+
+The [Sphinx compatibility check](ci/check_sphinx.py) reads the [Linux documentation requirements](../Documentation/sphinx/requirements.txt) and parses a small reStructuredText page with the pinned Sphinx and Docutils versions. It skips the full HTML theme and the kernel extensions.
 
 The documentation check validates local links, headings, GitHub configuration and the download names and SHA-256 entries in both languages. Keep the guides pointed at the current public release until the new downloads are available.
 
