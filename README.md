@@ -9,16 +9,16 @@
 
 Linux 4.19.157 for the **realme GT Neo 2** (`RMX3370`, `bitra`) running Android 13 and realme UI 4.0.
 
-**[Latest release](https://github.com/hongphong5115/kernel_rmx3370/releases/latest)** · [RMX3370 Toolkit](https://github.com/hongphong5115/rmx3370_misc) · [Report a bug](https://github.com/hongphong5115/kernel_rmx3370/issues/new?template=bug_report.yml) · [Request a feature](https://github.com/hongphong5115/kernel_rmx3370/issues/new?template=feature_request.yml)
+**[Latest release](https://github.com/hongphong5115/kernel_rmx3370/releases/latest)** · [Documentation](docs/) · [RMX3370 Toolkit](https://github.com/hongphong5115/rmx3370_misc) · [Report a bug](https://github.com/hongphong5115/kernel_rmx3370/issues/new?template=bug_report.yml) · [Request a feature](https://github.com/hongphong5115/kernel_rmx3370/issues/new?template=feature_request.yml)
 
 ## What changes on the GT Neo 2?
 
-The last tenth of the brightness slider gives you manual access to high brightness mode. On a USB-PD charger, the phone can choose between a fixed voltage and a PPS profile. The kernel also uses multigenerational LRU for memory reclaim and pairs TCP BBR with fair queuing.
+The last 10% of the manual brightness slider controls high brightness mode. On a USB-PD charger, the phone can choose between a fixed voltage and a PPS profile. The kernel also uses multigenerational LRU for memory reclaim and pairs TCP BBR with fair queuing.
 
 [Device support](#device-support) · [SukiSU Nova](#sukisu-nova) · [Download](#download) · [Installation](#installation) · [Source guide](#source-guide) · [Contributing](#contributing)
 
 <details>
-<summary><strong>See the full feature list and the code behind it</strong></summary>
+<summary><strong>Features and source files</strong></summary>
 
 | Subsystem | In v1.0.0 |
 | --- | --- |
@@ -27,7 +27,7 @@ The last tenth of the brightness slider gives you manual access to high brightne
 | [Memory](mm/) | MGLRU, multi-kswapd changes and DAMON reclaim code |
 | [Storage](fs/) | F2FS compression, read/write NTFS3, CIFS, SquashFS, ISO9660 and UDF |
 | [Networking](net/) | TCP BBR, `fq` and built-in [WireGuard](drivers/net/wireguard/) |
-| [Device configuration](arch/arm64/configs/vendor/kona-perf_defconfig) | SukiSU Nova 3.0.0, SUSFS 2.4.0, NoMount 2.4.1 and KPM `0xe00` |
+| [Device configuration](arch/arm64/configs/vendor/kona-perf_defconfig) | SukiSU Nova 3.0.0, SUSFS 2.4.0, NoMount protocol 24 and KPM `0xe00` |
 
 Charging power depends on the adapter, cable, battery and temperature. The profile limits in the [release notes](https://github.com/hongphong5115/kernel_rmx3370/releases/tag/v1.0.0) describe what the driver can request.
 
@@ -58,9 +58,9 @@ Use **SukiSU Manager** to install the kernel. If you also use [NoMount](https://
 
 **[Download the v1.0.0 ZIP](https://github.com/hongphong5115/kernel_rmx3370/releases/download/v1.0.0/kernel_rmx3370-rui4-4.19.157.zip)** · [SHA256SUMS.txt](https://github.com/hongphong5115/kernel_rmx3370/releases/download/v1.0.0/SHA256SUMS.txt) · [Build log](https://github.com/hongphong5115/kernel_rmx3370/actions/runs/53001670285)
 
-Compare the ZIP with the checksum for the same release. If the values differ, stop and download the ZIP again.
+Choose `kernel_rmx3370-rui4-4.19.157.zip` for installation. GitHub’s **Source code** archives contain the source tree. Compare the ZIP with its checksum before flashing.
 
-[How to verify a download on Windows, Linux or macOS](docs/VERIFY.md)
+[Verify the download](docs/VERIFY.md) · [Release notes](https://github.com/hongphong5115/kernel_rmx3370/releases/tag/v1.0.0) · [Source at v1.0.0](https://github.com/hongphong5115/kernel_rmx3370/tree/v1.0.0)
 
 ## Installation
 
@@ -83,14 +83,18 @@ The [ARM64 build guide](Documentation/rmx3370/build.md) takes you from `vendor/k
 
 ## Contributing
 
-When reporting a regression, include the full firmware version, the kernel ZIP you installed and the last version that worked. If the issue involves private data or a security boundary, [report it privately](https://github.com/hongphong5115/kernel_rmx3370/security/advisories/new).
+[Ask a question](https://github.com/hongphong5115/kernel_rmx3370/discussions/categories/q-a) · [Report a build failure](https://github.com/hongphong5115/kernel_rmx3370/issues/new?template=build_report.yml) · [Search issues](https://github.com/hongphong5115/kernel_rmx3370/issues)
+
+When reporting a regression, include the full firmware version, the kernel ZIP you installed and the last version that worked. If the issue could expose data or allow unauthorized access, [report it privately](https://github.com/hongphong5115/kernel_rmx3370/security/advisories/new).
 
 [Contribution guide](.github/CONTRIBUTING.md) · [Support](.github/SUPPORT.md) · [Code of conduct](.github/CODE_OF_CONDUCT.md) · [Security policy](.github/SECURITY.md)
 
 ## Credits & license
 
-This port builds on [ermyltsor’s SM8250 tree](https://github.com/ermyltsor/android_kernel_realme_sm8250) and the work of the [Linux contributors](CREDITS).
+This port builds on [ermyltsor’s SM8250 kernel](https://github.com/ermyltsor/android_kernel_realme_sm8250) and the work of the [Linux contributors](CREDITS).
 
-[SukiSU Nova and its original logo](https://github.com/SukiSU-Nova/SukiSU-Nova/blob/main/docs/SukiSU-mini.svg) · [SUSFS](https://gitlab.com/simonpunk/susfs4ksu) · [NoMount](https://github.com/maxsteeel/nomount) · [KernelPatch](https://github.com/bmax121/KernelPatch) · [AnyKernel3](https://github.com/osm0sis/AnyKernel3)
+[SukiSU Nova](https://github.com/SukiSU-Nova/SukiSU-Nova) · [SUSFS](https://gitlab.com/simonpunk/susfs4ksu) · [NoMount](https://github.com/maxsteeel/nomount) · [KernelPatch](https://github.com/bmax121/KernelPatch) · [AnyKernel3](https://github.com/osm0sis/AnyKernel3)
 
 See [COPYING](COPYING) for GPL-2.0 and the Linux syscall exception, and [LICENSES](LICENSES/) for individual file terms.
+
+[Upstream projects and notices](THIRD-PARTY-NOTICES.md)
