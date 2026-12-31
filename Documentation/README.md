@@ -1,6 +1,6 @@
 # RMX3370 source guide
 
-[Device overview](../README.md) · [Tiếng Việt](../README.vi.md) · [Build and packaging](rmx3370/build.md) · [Linux documentation](index.rst)
+[Device overview](../README.md) · [Build and packaging](rmx3370/build.md) · [Linux documentation](index.rst)
 
 For the realme GT Neo 2, begin with the [Kona configuration](../arch/arm64/configs/vendor/kona-perf_defconfig) and the [release workflow](../.github/workflows/build.yml). The tree also contains other platforms. A file’s presence does not establish that a feature is enabled.
 
