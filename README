@@ -1,6 +1,9 @@
 Linux kernel
 ============
 
+For the realme GT Neo 2 port, start with README.md. The device build
+and packaging notes are in Documentation/rmx3370/build.md.
+
 There are several guides for kernel developers and users. These guides can
 be rendered in a number of formats, like HTML and PDF. Please read
 Documentation/admin-guide/README.rst first.
