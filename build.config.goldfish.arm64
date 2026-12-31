@@ -1,3 +1,4 @@
+# The emulator uses ranchu64_defconfig. Its Image is unrelated to the bitra package.
 ARCH=arm64
 BRANCH=android-4.4
 CROSS_COMPILE=aarch64-linux-android-
