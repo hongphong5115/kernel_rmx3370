@@ -1,3 +1,5 @@
+# The update_config hook adjusts the broad module selection before
+# olddefconfig resolves dependencies in the output tree.
 DEFCONFIG=allmodconfig
 
 POST_DEFCONFIG_CMDS="update_config"
