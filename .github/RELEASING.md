@@ -14,6 +14,8 @@ The documentation check validates local links, headings, GitHub configuration an
 
 [CodeQL](https://github.com/hongphong5115/kernel_rmx3370/actions/workflows/codeql.yml) scans the C and C++ files compiled for this ARM64 configuration, Python and GitHub Actions on the same events and once a week. Review the [security results](https://github.com/hongphong5115/kernel_rmx3370/security/code-scanning) separately. [Dependabot](dependabot.yml) proposes weekly updates for actions and the Markdown parser. Review updates to the release workflow and the Clang archive separately. The legacy Sphinx requirements receive security updates only.
 
+For C/C++ analysis, the [CodeQL driver](ci/codeql-clang.sh) omits the explicit GNU EABI argument so the extractor can locate generated headers. CodeQL parses C11 assertions and verifies that it read both the generated kernel configuration and scheduler headers. The required Image build and the release workflow use the original compiler flags.
+
 ## Check the build
 
 1. Confirm the target model, firmware and Linux version. Review the [device configuration](../arch/arm64/configs/vendor/kona-perf_defconfig) and the installer embedded in the [release workflow](workflows/build.yml).

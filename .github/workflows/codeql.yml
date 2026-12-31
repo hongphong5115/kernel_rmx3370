@@ -49,7 +49,22 @@ jobs:
           build-mode: ${{ matrix.mode }}
       - name: Trace the ARM64 kernel build
         if: matrix.language == 'c-cpp'
-        run: bash .github/ci/build-image.sh
+        env:
+          # The kernel uses _Static_assert in headers compiled as GNU89.
+          CODEQL_EXTRACTOR_CPP_OPTION_FRONTEND_OPTIONS: --c11
+        run: |
+          ARM64_CLANG="$(command -v clang)"
+          export ARM64_CLANG
+          install -m 755 .github/ci/codeql-clang.sh "$RUNNER_TEMP/codeql-clang"
+          bash .github/ci/build-image.sh "$RUNNER_TEMP/codeql-clang"
+          # A successful cross-build can still leave only host utilities in the database.
+          for header in include/generated/autoconf.h include/linux/sched.h; do
+            if [[ -z "$(find "$CODEQL_EXTRACTOR_CPP_SOURCE_ARCHIVE_DIR" -path "*/$header" -print -quit)" ]]; then
+              echo "::error::CodeQL did not extract $header during the ARM64 build."
+              exit 1
+            fi
+          done
+          df -h "$RUNNER_TEMP"
       - name: Analyze and upload results
         uses: github/codeql-action/analyze@536ab0cf61cdc964bbc218ac93b5274e7c297b2c # v4.39.7
         with:

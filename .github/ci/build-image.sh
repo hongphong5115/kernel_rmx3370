@@ -11,6 +11,8 @@ make "${opts[@]}" olddefconfig < /dev/null
 # The KSU preinit runner needs the generated userspace headers.
 make O=out ARCH=arm64 CC=clang LD=ld.lld headers_install < /dev/null
 test -s out/usr/include/linux/unistd.h
+# Only the CodeQL job supplies an alternate Clang driver.
+if (( $# )); then opts+=("CC=$1"); fi
 make -j"$(nproc)" "${opts[@]}" Image
 
 image=out/arch/arm64/boot/Image
