@@ -4,6 +4,7 @@
 # and/or not always written the same way, making contributions from the
 # same person appearing not to be so or badly displayed.
 #
+# Check an alias with git check-mailmap before adding a second spelling.
 # repo-abbrev: /pub/scm/linux/kernel/git/
 #
 
