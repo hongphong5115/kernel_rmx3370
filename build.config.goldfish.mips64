@@ -1,3 +1,4 @@
+# Both MIPS recipes use ARCH=mips. Here ranchu64_defconfig selects the 64-bit variant.
 ARCH=mips
 BRANCH=android-4.4
 CROSS_COMPILE=mips64el-linux-android-
