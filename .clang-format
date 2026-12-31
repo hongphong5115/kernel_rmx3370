@@ -7,6 +7,8 @@
 #   Documentation/process/clang-format.rst
 #   https://clang.llvm.org/docs/ClangFormat.html
 #   https://clang.llvm.org/docs/ClangFormatStyleOptions.html
+# For a scoped review, format only the lines touched by the patch.
+# Keep vendor tables aligned with the surrounding driver.
 #
 ---
 AccessModifierOffset: -4
