@@ -1,3 +1,4 @@
+# Look for arch/x86/boot/bzImage when inspecting this x86_64 KASAN build.
 . ${ROOT_DIR}/${KERNEL_DIR}/build.config.common
 . ${ROOT_DIR}/${KERNEL_DIR}/build.config.x86_64
 . ${ROOT_DIR}/${KERNEL_DIR}/build.config.gki_kasan
