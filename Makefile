@@ -5,6 +5,8 @@ SUBLEVEL = 157
 EXTRAVERSION =
 NAME = "People's Front"
 
+# The device build selects ARCH=arm64 and vendor/kona-perf_defconfig.
+# With O=out, the Image target writes out/arch/arm64/boot/Image.
 # *DOCUMENTATION*
 # To see a list of typical targets execute "make help"
 # More info can be located in ./README
