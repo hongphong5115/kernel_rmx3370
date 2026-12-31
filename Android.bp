@@ -26,6 +26,8 @@ cc_prebuilt_binary {
 // Use the following for minimal output from kernel_headers.py.
 kernel_headers_verbose = ""
 
+// qti_kernel_headers exports the matching ARM or ARM64 UAPI set.
+// Refresh the two architecture lists through kernel_headers.py.
 build = ["gen_headers_arm.bp", "gen_headers_arm64.bp"]
 
 cc_library_headers {
