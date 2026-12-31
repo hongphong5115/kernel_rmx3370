@@ -9,7 +9,7 @@
 
 Linux 4.19.157 dành cho **realme GT Neo 2** (`RMX3370`, `bitra`) chạy Android 13 và realme UI 4.0.
 
-**[Bản phát hành mới nhất](https://github.com/hongphong5115/kernel_rmx3370/releases/latest)** · [RMX3370 Toolkit](https://github.com/hongphong5115/rmx3370_misc/blob/main/README.vi.md) · [Báo lỗi](https://github.com/hongphong5115/kernel_rmx3370/issues/new?template=bug_report.yml) · [Đề xuất tính năng](https://github.com/hongphong5115/kernel_rmx3370/issues/new?template=feature_request.yml)
+**[Bản phát hành mới nhất](https://github.com/hongphong5115/kernel_rmx3370/releases/latest)** · [Tài liệu](docs/vi/) · [RMX3370 Toolkit](https://github.com/hongphong5115/rmx3370_misc/blob/main/README.vi.md) · [Báo lỗi](https://github.com/hongphong5115/kernel_rmx3370/issues/new?template=bug_report.yml) · [Đề xuất tính năng](https://github.com/hongphong5115/kernel_rmx3370/issues/new?template=feature_request.yml)
 
 ## Có gì thay đổi trên GT Neo 2?
 
@@ -27,7 +27,7 @@ Khi chỉnh sáng thủ công, bạn có thể kéo thanh trượt qua mốc 90%
 | [Bộ nhớ](mm/) | Dùng MGLRU, điều chỉnh multi-kswapd và bổ sung mã thu hồi bộ nhớ bằng DAMON |
 | [Lưu trữ](fs/) | Nén F2FS, đọc ghi NTFS3, hỗ trợ CIFS, SquashFS, ISO9660 và UDF |
 | [Mạng](net/) | TCP BBR, hàng đợi `fq` và [WireGuard](drivers/net/wireguard/) tích hợp |
-| [Cấu hình máy](arch/arm64/configs/vendor/kona-perf_defconfig) | SukiSU Nova 3.0.0, SUSFS 2.4.0, NoMount 2.4.1 và KPM `0xe00` |
+| [Cấu hình máy](arch/arm64/configs/vendor/kona-perf_defconfig) | SukiSU Nova 3.0.0, SUSFS 2.4.0, NoMount giao thức 24 và KPM `0xe00` |
 
 Các mức công suất trong [ghi chú phát hành](https://github.com/hongphong5115/kernel_rmx3370/releases/tag/v1.0.0) là mức mà trình điều khiển có thể yêu cầu. Công suất thực tế còn phụ thuộc củ sạc, cáp, tình trạng pin và nhiệt độ.
 
@@ -58,9 +58,9 @@ Bạn có thể cài kernel bằng **SukiSU Manager**. Nếu dùng thêm [NoMoun
 
 **[Tải ZIP v1.0.0](https://github.com/hongphong5115/kernel_rmx3370/releases/download/v1.0.0/kernel_rmx3370-rui4-4.19.157.zip)** · [SHA256SUMS.txt](https://github.com/hongphong5115/kernel_rmx3370/releases/download/v1.0.0/SHA256SUMS.txt) · [Nhật ký biên dịch](https://github.com/hongphong5115/kernel_rmx3370/actions/runs/53001670285)
 
-Đối chiếu tệp ZIP với mã SHA-256 của cùng bản phát hành. Nếu mã không khớp, hãy dừng cài đặt và tải lại tệp.
+Chọn `kernel_rmx3370-rui4-4.19.157.zip` để cài kernel. Các tệp **Source code** của GitHub chứa mã nguồn. Hãy đối chiếu mã SHA-256 trước khi cài.
 
-[Cách kiểm tra tệp trên Windows, Linux và macOS](docs/vi/VERIFY.md)
+[Kiểm tra tệp](docs/vi/VERIFY.md) · [Ghi chú phát hành](https://github.com/hongphong5115/kernel_rmx3370/releases/tag/v1.0.0) · [Mã nguồn v1.0.0](https://github.com/hongphong5115/kernel_rmx3370/tree/v1.0.0)
 
 ## Cài đặt
 
@@ -83,6 +83,8 @@ cd kernel_rmx3370
 
 ## Đóng góp
 
+[Hỏi đáp](https://github.com/hongphong5115/kernel_rmx3370/discussions/categories/q-a) · [Báo lỗi biên dịch](https://github.com/hongphong5115/kernel_rmx3370/issues/new?template=build_report.yml) · [Tìm issue](https://github.com/hongphong5115/kernel_rmx3370/issues)
+
 Nếu lỗi chỉ xuất hiện sau khi cập nhật, hãy cho biết firmware đầy đủ, tên ZIP đã cài và bản kernel gần nhất còn hoạt động tốt. Với lỗi bảo mật hoặc thông tin nhạy cảm, hãy [gửi báo cáo riêng](https://github.com/hongphong5115/kernel_rmx3370/security/advisories/new).
 
 [Hướng dẫn đóng góp](docs/vi/CONTRIBUTING.md) · [Hỗ trợ](docs/vi/SUPPORT.md) · [Quy tắc ứng xử](docs/vi/CODE_OF_CONDUCT.md) · [Chính sách bảo mật](docs/vi/SECURITY.md)
@@ -94,3 +96,5 @@ Bản kernel này kế thừa [mã nguồn SM8250 của ermyltsor](https://githu
 [SukiSU Nova và logo gốc](https://github.com/SukiSU-Nova/SukiSU-Nova/blob/main/docs/SukiSU-mini.svg) · [SUSFS](https://gitlab.com/simonpunk/susfs4ksu) · [NoMount](https://github.com/maxsteeel/nomount) · [KernelPatch](https://github.com/bmax121/KernelPatch) · [AnyKernel3](https://github.com/osm0sis/AnyKernel3)
 
 Xem [COPYING](COPYING) để đọc điều khoản GPL-2.0 và ngoại lệ Linux syscall. [LICENSES](LICENSES/) liệt kê giấy phép áp dụng cho từng phần.
+
+[Các dự án gốc và thông tin bản quyền](THIRD-PARTY-NOTICES.md)
