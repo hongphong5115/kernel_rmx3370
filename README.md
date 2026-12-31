@@ -4,6 +4,8 @@
 
 <a href="https://github.com/hongphong5115/kernel_rmx3370/releases/latest"><img src="https://img.shields.io/github/v/release/hongphong5115/kernel_rmx3370?label=release&amp;color=2878b5&amp;style=flat-square&amp;labelColor=242935" alt="Release"></a>
 <a href="https://github.com/hongphong5115/kernel_rmx3370/actions/workflows/build.yml"><img src="https://img.shields.io/github/actions/workflow/status/hongphong5115/kernel_rmx3370/build.yml?label=build&amp;style=flat-square&amp;labelColor=242935" alt="Kernel build"></a>
+<a href="https://github.com/hongphong5115/kernel_rmx3370/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/hongphong5115/kernel_rmx3370/ci.yml?branch=main&amp;label=CI&amp;style=flat-square&amp;labelColor=242935" alt="CI"></a>
+<a href="https://github.com/hongphong5115/kernel_rmx3370/actions/workflows/codeql.yml"><img src="https://img.shields.io/github/actions/workflow/status/hongphong5115/kernel_rmx3370/codeql.yml?branch=main&amp;label=CodeQL&amp;style=flat-square&amp;labelColor=242935" alt="CodeQL"></a>
 <a href="Makefile"><img src="https://img.shields.io/badge/Linux-4.19.157-4c8b6e?logo=linux&amp;logoColor=white&amp;style=flat-square&amp;labelColor=242935" alt="Linux 4.19.157"></a>
 <a href="COPYING"><img src="https://img.shields.io/badge/license-GPL--2.0-677484?label=license&amp;style=flat-square&amp;labelColor=242935" alt="GPL v2 with Linux syscall note"></a>
 
