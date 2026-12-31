@@ -2,6 +2,16 @@
 
 The release tag identifies the RMX3370 package. The Linux version and the versions of bundled components are separate. See [v1.0.0](https://github.com/hongphong5115/kernel_rmx3370/releases/tag/v1.0.0) for an example.
 
+## Before creating a tag
+
+[CI](https://github.com/hongphong5115/kernel_rmx3370/actions/workflows/ci.yml) runs on pull requests to `main`, pushes to `main` and manual runs. Open the run for the **exact commit** you intend to tag. The [tag rule](https://github.com/hongphong5115/kernel_rmx3370/rules/30991807) requires **Documentation** and **Kernel Image** for `v*` tags except those matching `*-rc*`. On another branch, select **Run workflow** in CI and choose that branch before tagging.
+
+CI compiles the ARM64 Image with `vendor/kona-perf_defconfig` and checks the boot header. KPM and AnyKernel3 packaging stay in the [release workflow](workflows/build.yml).
+
+The documentation check validates local links, headings, GitHub configuration and the download names and SHA-256 entries in both languages. Keep the guides pointed at the current public release until the new downloads are available.
+
+[CodeQL](https://github.com/hongphong5115/kernel_rmx3370/actions/workflows/codeql.yml) scans the C and C++ files compiled for this ARM64 configuration, Python and GitHub Actions on the same events and once a week. Review the [security results](https://github.com/hongphong5115/kernel_rmx3370/security/code-scanning) separately. [Dependabot](dependabot.yml) proposes weekly updates for actions and the Markdown parser. Review updates to the release workflow and the Clang archive separately. The legacy Sphinx requirements receive security updates only.
+
 ## Check the build
 
 1. Confirm the target model, firmware and Linux version. Review the [device configuration](../arch/arm64/configs/vendor/kona-perf_defconfig) and the installer embedded in the [release workflow](workflows/build.yml).

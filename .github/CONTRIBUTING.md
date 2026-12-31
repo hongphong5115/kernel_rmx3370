@@ -23,6 +23,13 @@ git diff --cached --check
 
 For a kernel change, identify the selected config, compiler and affected subsystem. Say whether the build produced `Image` and list the tests you ran. The [release workflow](workflows/build.yml) runs manually or for matching tags. Do not push release tags just to test a patch.
 
+[CI](https://github.com/hongphong5115/kernel_rmx3370/actions/workflows/ci.yml) checks **Documentation** and **Kernel Image** on pull requests. [CodeQL](https://github.com/hongphong5115/kernel_rmx3370/actions/workflows/codeql.yml) reports security findings separately. To check the project guides locally, use Python 3.10 or later in a virtual environment. Stage any new files first so Git can resolve links to them.
+
+```sh
+python -m pip install --only-binary=:all: --require-hashes -r .github/ci/requirements.txt
+python .github/ci/check_docs.py
+```
+
 ## Send the pull request
 
 Explain the behavior before and after, link the issue and list the checks you completed. Mention anything you could not test, including device behavior. For documentation changes, check links and keep translations in sync. Update stale filenames and checksums together when documenting a release.

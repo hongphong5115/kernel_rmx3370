@@ -1,0 +1,51 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  docs:
+    name: Documentation
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Check guides, local links and download references
+        run: |
+          python3 -m venv "$RUNNER_TEMP/docs"
+          "$RUNNER_TEMP/docs/bin/pip" install --only-binary=:all: --require-hashes -r .github/ci/requirements.txt
+          "$RUNNER_TEMP/docs/bin/python" .github/ci/check_docs.py
+      - name: Validate GitHub configuration and workflow syntax
+        run: |
+          ruby -ryaml -e 'ARGV.each { |path| YAML.safe_load_file(path) }' .github/*.yml .github/ISSUE_TEMPLATE/*.yml
+          curl -fsSL --retry 4 --retry-all-errors -o "$RUNNER_TEMP/actionlint.tar.gz" \
+            https://github.com/rhysd/actionlint/releases/download/v1.7.12/actionlint_1.7.12_linux_amd64.tar.gz
+          echo "8aca8db96f1b94770f1b0d72b6dddcb1ebb8123cb3712530b08cc387b349a3d8  $RUNNER_TEMP/actionlint.tar.gz" | sha256sum -c -
+          tar -xzf "$RUNNER_TEMP/actionlint.tar.gz" -C "$RUNNER_TEMP" actionlint
+          "$RUNNER_TEMP/actionlint" -shellcheck="" -pyflakes="" .github/workflows/*.yml
+
+  kernel:
+    name: Kernel Image
+    runs-on: ubuntu-22.04
+    timeout-minutes: 100
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Install and verify ZyC Clang 10.0.1
+        run: bash .github/ci/setup-clang.sh
+      - name: Build and verify the ARM64 Image
+        run: bash .github/ci/build-image.sh
