@@ -1,4 +1,6 @@
 #Android makefile to build kernel as a part of Android Build
+# The RMX3370 release uses .github/workflows/build.yml. Its Image-only
+# package differs from the Android product targets defined below.
 PERL		= perl
 
 KERNEL_TARGET := $(strip $(INSTALLED_KERNEL_TARGET))
