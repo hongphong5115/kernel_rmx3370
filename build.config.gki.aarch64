@@ -1,3 +1,4 @@
+# The ARM64 ABI description and device-specific KMI additions live under android/.
 . ${ROOT_DIR}/${KERNEL_DIR}/build.config.common
 . ${ROOT_DIR}/${KERNEL_DIR}/build.config.aarch64
 . ${ROOT_DIR}/${KERNEL_DIR}/build.config.gki
