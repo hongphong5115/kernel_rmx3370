@@ -15,6 +15,8 @@
 ### ------------------------------------------------------------------------------
 ##################################################################################
 
+# Follow the feature exports here before checking the -D flags in a
+# verbose Kbuild command. The allowlist below also contributes macros.
 -include oplus_native_features.sh
 
 ###ifdef OPLUS_ARCH_INJECT
