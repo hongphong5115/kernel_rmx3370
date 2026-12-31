@@ -1,4 +1,6 @@
 # SPDX-License-Identifier: GPL-2.0
+# With O=out, inspect out/include/generated/asm-offsets.h when
+# tracing the link between C layouts and assembly constants.
 #
 # Kbuild for top-level directory of the kernel
 # This file takes care of the following:
