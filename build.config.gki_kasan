@@ -1,3 +1,5 @@
+# After the base GKI check, update_kasan_config selects inline KASAN and KCOV.
+# Inspect the resulting .config for the final debug settings.
 DEFCONFIG=gki_defconfig
 POST_DEFCONFIG_CMDS="check_defconfig && update_kasan_config"
 function update_kasan_config() {
