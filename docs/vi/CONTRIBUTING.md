@@ -27,4 +27,4 @@ Với thay đổi kernel, hãy ghi rõ cấu hình, trình biên dịch và thà
 
 Mô tả hành vi trước và sau thay đổi, liên kết issue liên quan và liệt kê những gì đã kiểm tra. Ghi rõ các phần chưa thử, kể cả trên thiết bị thật. Khi sửa tài liệu, kiểm tra đường dẫn và cập nhật bản dịch. Khi cập nhật bản phát hành, đối chiếu cả tên tệp lẫn mã kiểm tra.
 
-[Hỗ trợ](SUPPORT.md)
+[Báo lỗi biên dịch](https://github.com/hongphong5115/kernel_rmx3370/issues/new?template=build_report.yml) · [Hỏi đáp](https://github.com/hongphong5115/kernel_rmx3370/discussions/categories/q-a) · [Hỗ trợ](SUPPORT.md)
