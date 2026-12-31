@@ -1,3 +1,4 @@
+# The x86_64 tool prefix also serves this 32-bit i386_ranchu_defconfig build.
 ARCH=x86
 BRANCH=android-4.4
 CROSS_COMPILE=x86_64-linux-android-
