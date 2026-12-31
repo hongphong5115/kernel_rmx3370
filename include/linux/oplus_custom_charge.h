@@ -1,0 +1,58 @@
+/* SPDX-License-Identifier: GPL-2.0-only */
+#ifndef _LINUX_OPLUS_CUSTOM_CHARGE_H
+#define _LINUX_OPLUS_CUSTOM_CHARGE_H
+
+#include <linux/types.h>
+
+/* Active PD negotiation mode reported by policy_engine.c */
+#define OPLUS_PD_MODE_NONE	0
+#define OPLUS_PD_MODE_FIXED_5V	1
+#define OPLUS_PD_MODE_FIXED_9V	2
+#define OPLUS_PD_MODE_PPS	3
+
+/* Safe hardware ceilings for RMX3370 (MP2650 + PM8150B + RK826) */
+#define OPLUS_FC_USB_MIN_MA		500
+#define OPLUS_FC_USB_MAX_MA		3000
+#define OPLUS_FC_USB_DEF_MA		3000
+
+#define OPLUS_FC_PD_MIN_MA		500
+#define OPLUS_FC_PD_MAX_MA		3600
+#define OPLUS_FC_PD_DEF_MA		3600
+#define OPLUS_FC_PD_FIXED_MAX_MA	3000
+#define OPLUS_FC_PD_PPS_VBUS_MV		9400
+#define OPLUS_FC_PD_MAX_VBUS_MV		9400
+#define OPLUS_FC_PD_FCC_MAX_MA		3500
+/*
+ * MP2650 2S buck/boost dead-band guard:
+ * When VBUS (~8.8-9.2V) approaches 2*VBAT (aged/high-IR cells or high SOC),
+ * MP2650 oscillates into Hi-Z (~1 Hz). Drop to 5V/3A pure Boost mode with
+ * 200 mV hysteresis while charging (bypassed when mmi_chg == 0 for 9V Bypass).
+ */
+#define OPLUS_FC_PD_TO_9V_VBATT_MV	4050
+#define OPLUS_FC_PD_TO_5V_VBATT_MV	4250
+#define OPLUS_FC_PD_MIN_HEADROOM_MV	500
+
+#define OPLUS_FC_SDART_MIN_MA		1000
+#define OPLUS_FC_SDART_MAX_MA		6500
+#define OPLUS_FC_SDART_STEP_MA		500
+
+/* policy_engine.c exports */
+extern int oplus_pdo_select(int vbus_mv, int ibus_ma);
+extern int oplus_pdo_select_pps(int vbus_mv, int ibus_ma);
+extern void oplus_pdo_stop_pps_keepalive(void);
+extern int oplus_pdo_get_active_mode(int *vbus_mv, int *ibus_ma);
+extern bool oplus_pdo_has_pps_cap(int vbus_mv);
+extern bool oplus_pdo_prefer_pps(int pps_vbus_mv);
+
+/* oplus_charger.c custom charge control exports */
+#ifdef CONFIG_OPLUS_CUSTOM_CHARGE_CTRL
+static inline int oplus_fc_get_pd_use_pps(void) { return 1; }
+extern int oplus_fc_get_pd_effective_current_ma(void);
+extern bool oplus_fc_pd_should_force_5v(void);
+#else
+static inline int oplus_fc_get_pd_use_pps(void) { return 0; }
+static inline int oplus_fc_get_pd_effective_current_ma(void) { return 2000; }
+static inline bool oplus_fc_pd_should_force_5v(void) { return false; }
+#endif
+
+#endif /* _LINUX_OPLUS_CUSTOM_CHARGE_H */

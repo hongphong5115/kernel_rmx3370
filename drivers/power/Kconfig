@@ -1,0 +1,112 @@
+source "drivers/power/avs/Kconfig"
+source "drivers/power/reset/Kconfig"
+source "drivers/power/supply/Kconfig"
+
+#ifdef OPLUS_FEATURE_CHG_BASIC
+config OPLUS_SM8250_CHARGER
+	tristate "OPLUS SM8150 charger driver"
+	depends on MFD_SPMI_PMIC
+	help
+	  Enables support for the oplus charging framework
+
+config OPLUS_SM7250R_CHARGER
+	tristate "OPLUS SM7250R charger driver"
+	depends on MFD_SPMI_PMIC
+	help
+	  Enables support for the oplus charging framework
+
+config OPLUS_CHARGER_OPTIGA
+        bool "OPLUS OPTIGA soc node"
+        help
+          Say Y to include support
+
+config OPLUS_SHORT_C_BATT_CHECK
+	tristate "OPLUS_SHORT_C_BATT CHECK SUPPORT"
+	default n
+	depends on MFD_SPMI_PMIC
+	help
+	  Say Y to include support
+
+config OPLUS_CALL_MODE_SUPPORT
+	bool "OPLUS call mode support"
+	help
+	  Say Y to include support
+
+config OPLUS_SMART_CHARGER_SUPPORT
+	bool "OPLUS smart charger support"
+	help
+	  Say Y to include support
+
+config OPLUS_SHORT_HW_CHECK
+	tristate "OPLUS_SHORT_HW CHECK SUPPORT"
+	default n
+	depends on MFD_SPMI_PMIC
+	help
+	  Say Y to include support
+
+config OPLUS_CHIP_SOC_NODE
+	bool "OPLUS chip soc node"
+	help
+	  Say Y to include support
+
+
+config OPLUS_SHORT_IC_CHECK
+	tristate "OPLUS_SHORT_IC CHECK SUPPORT"
+	default n
+	depends on MFD_SPMI_PMIC
+	help
+	  Say Y to include support
+
+config OPLUS_SHORT_USERSPACE
+	bool "OPLUS batt userspace"
+	help
+	 Say Y to include support
+
+config OPLUS_RTC_DET_SUPPORT
+	tristate "OPLUS RTC DET SUPPORT"
+	default n
+	depends on MFD_SPMI_PMIC
+	help
+	  Say Y to include support
+
+config OPLUS_CHECK_CHARGERID_VOLT
+	tristate "OPLUS CHECK CHARGERID VOLT"
+	default n
+	depends on MFD_SPMI_PMIC
+	help
+	  Say Y to include support
+
+config OPLUS_SHIP_MODE_SUPPORT
+	tristate "OPLUS_SHIP_MODE_SUPPORT"
+	default n
+	depends on MFD_SPMI_PMIC
+	help
+	  Say Y to include support
+config OPLUS_CHARGER_WIRELESS_PEN
+	bool "OPLUS charger wireless pen"
+	help
+	  Say Y to include support
+
+
+config FORCE_FAST_CHARGE
+	bool "Force USB SDP/CDP fast charge (hard-wired 3000 mA)"
+	default n
+	help
+	  Overrides the standard 500 mA USB SDP/CDP (PC USB) input current limit
+	  in OPLUS_CHG to hard-wired 3000 mA (no sysfs interface). Hardware AICL
+	  and all OPLUS thermal/safety protections remain active.
+
+config OPLUS_CUSTOM_CHARGE_CTRL
+	bool "OPLUS hard-wired MAX charging defaults (USB 3A, PD 9V/PPS 3.6A, SuperDart 65W)"
+	depends on FORCE_FAST_CHARGE
+	default y
+	help
+	  Enables hard-wired MAX charging defaults with no /sys/kernel/fast_charge/
+	  sysfs surface: USB PC 5V/3000 mA (4.535V AICL, 2S REG02 1800 mA),
+	  USB-PD Fixed 9V/3A (27W) & PPS 9.2V/3.6A (VBUS <= 9400 mV,
+	  REG02 <= 3500 mA) with 7s keepalive and thermal ladder (39/42/45C ->
+	  2500/1800/600 mA), and SuperDart 65W with automatic stock CV handoff
+	  at SOC >= 90% and safe 5V fallback.
+
+source "drivers/power/oplus/Kconfig"
+#endif
