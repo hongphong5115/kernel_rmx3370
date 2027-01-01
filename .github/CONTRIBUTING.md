@@ -12,6 +12,23 @@ Search [existing issues](https://github.com/hongphong5115/kernel_rmx3370/issues)
 
 For compiler or packaging errors, [report a build failure](https://github.com/hongphong5115/kernel_rmx3370/issues/new?template=build_report.yml) with the source revision and the first error. [Discussions](https://github.com/hongphong5115/kernel_rmx3370/discussions/categories/q-a) is the place for setup questions.
 
+## Open a fresh clone in Antigravity
+
+Use a Linux filesystem for the kernel. On Windows, run these commands inside a WSL distribution, starting in your Linux home directory. Some kernel filenames are reserved on Windows.
+
+```sh
+cd ~
+git clone https://github.com/hongphong5115/kernel_rmx3370.git
+```
+
+Open `kernel_rmx3370` itself as the project. Antigravity reads [AGENTS.md](../AGENTS.md) and discovers the [repository skill](../.agents/skills/rmx3370-github/SKILL.md) in the clone. Try the following read-only request in a new conversation.
+
+```text
+/rmx3370-github Identify the repository and commit. Check the kernel CI results without changing files, starting workflows or publishing anything.
+```
+
+If the command is missing, ask the agent to read the two files linked above. Neither a previous chat nor a global agent profile is required. The optional status script needs Python 3.10+ and an authenticated GitHub CLI. You can also use the Actions links below.
+
 ## Prepare a patch
 
 Fork the project, branch from `main` and keep unrelated changes separate. Preserve upstream attribution and the kernel’s [licensing rules](../Documentation/process/license-rules.rst). Keep private logs, proprietary files, signing keys and build outputs out of the patch.
