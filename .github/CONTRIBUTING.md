@@ -12,22 +12,11 @@ Search [existing issues](https://github.com/hongphong5115/kernel_rmx3370/issues)
 
 For compiler or packaging errors, [report a build failure](https://github.com/hongphong5115/kernel_rmx3370/issues/new?template=build_report.yml) with the source revision and the first error. [Discussions](https://github.com/hongphong5115/kernel_rmx3370/discussions/categories/q-a) is the place for setup questions.
 
-## Open a fresh clone in Antigravity
+## Working with an AI assistant
 
-Use a Linux filesystem for the kernel. On Windows, run these commands inside a WSL distribution, starting in your Linux home directory. Some kernel filenames are reserved on Windows.
+Start with [AGENTS.md](../AGENTS.md). Open the repository root, or attach that file as plain text if the assistant cannot see your checkout. The [setup guide](../docs/AI.md) covers local workspaces, remote sessions and chat-only reviews.
 
-```sh
-cd ~
-git clone https://github.com/hongphong5115/kernel_rmx3370.git
-```
-
-Open `kernel_rmx3370` itself as the project. Antigravity reads [AGENTS.md](../AGENTS.md) and discovers the [repository skill](../.agents/skills/rmx3370-github/SKILL.md) in the clone. Try the following read-only request in a new conversation.
-
-```text
-/rmx3370-github Identify the repository and commit. Check the kernel CI results without changing files, starting workflows or publishing anything.
-```
-
-If the command is missing, ask the agent to read the two files linked above. Neither a previous chat nor a global agent profile is required. The optional status script needs Python 3.10+ and an authenticated GitHub CLI. You can also use the Actions links below.
+For a first check, ask the assistant to identify the project, revision and required jobs without changing anything. Check its answer against [CI](workflows/ci.yml). Review proposed edits before applying them and keep credentials outside prompts.
 
 ## Prepare a patch
 

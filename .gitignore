@@ -14,6 +14,8 @@
 !.github/
 !.github/**
 # Keep personal agent settings local. Share only the RMX3370 project skill.
+/AGENTS.local.md
+/AGENTS.override.md
 !/.agents/
 /.agents/**
 !/.agents/skills/

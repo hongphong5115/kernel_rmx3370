@@ -4,6 +4,7 @@
 
 | Bạn muốn làm gì? | Xem hướng dẫn |
 | --- | --- |
+| Dùng trợ lý AI trên máy mới | [Hướng dẫn của dự án](../../AGENTS.md) và [cách chọn môi trường](AI.md) |
 | Kiểm tra máy và firmware | [Máy tương thích](../../README.vi.md#máy-tương-thích) |
 | Xem trình cài đặt thay đổi gì | [Cài đặt](../../README.vi.md#cài-đặt) |
 | Tìm cấu hình và hướng dẫn biên dịch | [Mã nguồn](../../README.vi.md#mã-nguồn) |

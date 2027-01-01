@@ -4,6 +4,7 @@
 
 | Task | Guide |
 | --- | --- |
+| Use an AI assistant on a new machine | [Project instructions](../AGENTS.md) and [workspace setup](AI.md) |
 | Check the phone and firmware | [Supported device](../README.md#device-support) |
 | Understand what the ZIP writes | [Installation](../README.md#installation) and [installer behavior](https://github.com/hongphong5115/rmx3370_misc/tree/main/anykernel) |
 | Build a kernel Image | [ARM64 build guide](../Documentation/rmx3370/build.md) |
