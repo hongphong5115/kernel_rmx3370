@@ -101,11 +101,6 @@
 #include "avc_ss.h"
 
 struct selinux_state selinux_state;
-#ifdef CONFIG_KSU
-extern bool ksu_selinux_hide_active(void);
-extern int my_setprocattr(const char *name, void *value, size_t size);
-extern int ksu_selinux_hide_context_to_sid(const char *scontext, u32 scontext_len, u32 *sid, gfp_t gfp_flags);
-#endif
 
 /* SECMARK reference count */
 static atomic_t selinux_secmark_refcount = ATOMIC_INIT(0);
@@ -3356,13 +3351,8 @@ static int selinux_inode_setxattr(struct dentry *dentry, const char *name,
 	if (rc)
 		return rc;
 
-#ifdef CONFIG_KSU
-	if (ksu_selinux_hide_active())
-		rc = ksu_selinux_hide_context_to_sid(value, size, &newsid, GFP_KERNEL);
-	else
-#endif
-		rc = security_context_to_sid(&selinux_state, value, size, &newsid,
-					     GFP_KERNEL);
+	rc = security_context_to_sid(&selinux_state, value, size, &newsid,
+				     GFP_KERNEL);
 	if (rc == -EINVAL) {
 		if (!has_cap_mac_admin(true)) {
 			struct audit_buffer *ab;
@@ -3436,15 +3426,8 @@ static void selinux_inode_post_setxattr(struct dentry *dentry, const char *name,
 		return;
 	}
 
-#ifdef CONFIG_KSU
-	if (ksu_selinux_hide_active()) {
-		rc = ksu_selinux_hide_context_to_sid(value, size, &newsid, GFP_KERNEL);
-		if (rc == -EINVAL)
-			rc = security_context_to_sid_force(&selinux_state, value, size, &newsid);
-	} else
-#endif
-		rc = security_context_to_sid_force(&selinux_state, value, size,
-						   &newsid);
+	rc = security_context_to_sid_force(&selinux_state, value, size,
+					   &newsid);
 	if (rc) {
 		pr_err("SELinux:  unable to map context to SID"
 		       "for (%s, %lu), rc=%d\n",
@@ -6551,10 +6534,6 @@ static int selinux_setprocattr(const char *name, void *value, size_t size)
 	int error;
 	char *str = value;
 
-#ifdef CONFIG_KSU
-	if (ksu_selinux_hide_active() && !strcmp(name, "current"))
-		return my_setprocattr(name, value, size);
-#endif
 
 	/*
 	 * Basic control over ability to set these attributes at all.
@@ -6590,13 +6569,8 @@ static int selinux_setprocattr(const char *name, void *value, size_t size)
 			str[size-1] = 0;
 			size--;
 		}
-#ifdef CONFIG_KSU
-		if (ksu_selinux_hide_active())
-			error = ksu_selinux_hide_context_to_sid(value, size, &sid, GFP_KERNEL);
-		else
-#endif
-			error = security_context_to_sid(&selinux_state, value, size,
-							&sid, GFP_KERNEL);
+		error = security_context_to_sid(&selinux_state, value, size,
+						&sid, GFP_KERNEL);
 		if (error == -EINVAL && !strcmp(name, "fscreate")) {
 			if (!has_cap_mac_admin(true)) {
 				struct audit_buffer *ab;

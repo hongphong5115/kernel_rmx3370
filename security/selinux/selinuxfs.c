@@ -38,12 +38,6 @@
 #include "flask.h"
 #include "avc.h"
 #include "avc_ss.h"
-#ifdef CONFIG_KSU
-extern bool ksu_selinux_hide_active(void);
-extern struct page *ksu_selinux_hide_get_status_page(struct page *real_status);
-extern ssize_t my_write_context(struct file *file, char *buf, size_t size);
-extern ssize_t my_write_access(struct file *file, char *buf, size_t size);
-#endif
 #include "security.h"
 #include "objsec.h"
 #include "conditional.h"
@@ -236,9 +230,6 @@ static int sel_open_handle_status(struct inode *inode, struct file *filp)
 	if (!status)
 		return -ENOMEM;
 
-#ifdef CONFIG_KSU
-	status = ksu_selinux_hide_get_status_page(status);
-#endif
 	filp->private_data = status;
 
 	return 0;
@@ -611,10 +602,6 @@ static ssize_t sel_write_context(struct file *file, char *buf, size_t size)
 	u32 sid, len;
 	ssize_t length;
 
-#ifdef CONFIG_KSU
-	if (ksu_selinux_hide_active())
-		return my_write_context(file, buf, size);
-#endif
 
 	length = avc_has_perm(&selinux_state,
 			      current_sid(), SECINITSID_SECURITY,
@@ -838,10 +825,6 @@ static ssize_t sel_write_access(struct file *file, char *buf, size_t size)
 	struct av_decision avd;
 	ssize_t length;
 
-#ifdef CONFIG_KSU
-	if (ksu_selinux_hide_active())
-		return my_write_access(file, buf, size);
-#endif
 
 	length = avc_has_perm(&selinux_state,
 			      current_sid(), SECINITSID_SECURITY,
