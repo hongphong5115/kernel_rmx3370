@@ -204,15 +204,20 @@ jobs:
           sed -i 's/^          //' /tmp/AnyKernel3/anykernel.sh
           (cd /tmp/AnyKernel3 && zip -r9 "$GITHUB_WORKSPACE/dist/${ZIP_NAME}.zip" Image anykernel.sh META-INF tools modules patch ramdisk -x "*.git*")
           (cd dist && sha256sum "${ZIP_NAME}.zip" > SHA256SUMS.txt)
+          rm -rf /tmp/ak3-artifact
+          mkdir -p /tmp/ak3-artifact
+          unzip -q "$GITHUB_WORKSPACE/dist/${ZIP_NAME}.zip" -d /tmp/ak3-artifact
           ls -lh dist/
 
-      - name: Upload build artifact
+      - name: Upload flashable build artifact
         uses: actions/upload-artifact@v7
         with:
-          name: kernel_rmx3370-zip
-          path: dist/*
+          name: kernel_rmx3370-rui4-4.19.157
+          path: /tmp/ak3-artifact
+          include-hidden-files: false
 
       - name: Generate automated release notes
+        id: release_meta
         if: startsWith(github.ref, 'refs/tags/v') || github.event_name == 'workflow_run'
         env:
           TARGET_SHA: ${{ github.event_name == 'workflow_run' && github.event.workflow_run.head_sha || github.sha }}
@@ -229,8 +234,14 @@ jobs:
             SOURCE_LINK="[Source at ${CUR_TAG}](${REPO_URL}/tree/${CUR_TAG})"
             COMPARE_TARGET="${CUR_TAG}"
           else
-            CUR_TAG="nightly"
-            PREV_TAG=$(git tag --list 'v*' --sort=-v:refname | grep -v -- '-rc' | head -n 1 || true)
+            DATE_COMPACT="$(date -u +%Y%m%d)"
+            DATE_DASH="$(date -u +%Y-%m-%d)"
+            CUR_TAG="nightly-${DATE_COMPACT}-${SHORT_SHA}"
+            {
+              echo "nightly_tag=${CUR_TAG}"
+              echo "nightly_name=RMX3370 Kernel Nightly (${DATE_DASH}, ${SHORT_SHA})"
+            } >> "$GITHUB_OUTPUT"
+            PREV_TAG=$(git tag --list 'v*' 'nightly-*' --sort=-creatordate | grep -v -E '(-rc|^'"${CUR_TAG}"'$)' | head -n 1 || true)
             INTRO="Automated CI build of Linux **4.19.157** for the **realme GT Neo 2** (\`RMX3370\`, \`bitra\`) from \`main\` at \`${SHORT_SHA}\`. The reference firmware is \`RMX3370_13.1.0.1100\` on Android 13 and realme UI 4.0. CI compiled the ARM64 Image and packaged it with KPM \`0xe00\`, but this build has not been tested on a phone."
             SOURCE_LINK="[Source at ${SHORT_SHA}](${REPO_URL}/tree/${TARGET_SHA})"
             COMPARE_TARGET="${SHORT_SHA}"
@@ -285,21 +296,22 @@ jobs:
           body_path: /tmp/release_notes.md
           files: dist/*
 
-      - name: Update rolling nightly tag to verified CI commit
+      - name: Create unique nightly tag for verified CI commit
         if: github.event_name == 'workflow_run'
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           TARGET_SHA: ${{ github.event.workflow_run.head_sha }}
+          NIGHTLY_TAG: ${{ steps.release_meta.outputs.nightly_tag }}
         run: |
-          gh api -X PATCH "repos/${GITHUB_REPOSITORY}/git/refs/tags/nightly" -f sha="$TARGET_SHA" -F force=true 2>/dev/null || \
-          gh api -X POST "repos/${GITHUB_REPOSITORY}/git/refs" -f ref="refs/tags/nightly" -f sha="$TARGET_SHA"
+          gh api -X POST "repos/${GITHUB_REPOSITORY}/git/refs" -f ref="refs/tags/${NIGHTLY_TAG}" -f sha="$TARGET_SHA" 2>/dev/null || \
+          gh api -X PATCH "repos/${GITHUB_REPOSITORY}/git/refs/tags/${NIGHTLY_TAG}" -f sha="$TARGET_SHA" -F force=true
 
-      - name: Publish rolling nightly GitHub Release after CI passes
+      - name: Publish nightly GitHub Release after CI passes
         if: github.event_name == 'workflow_run'
         uses: softprops/action-gh-release@v3
         with:
-          tag_name: nightly
-          name: "RMX3370 Kernel (CI Nightly)"
+          tag_name: ${{ steps.release_meta.outputs.nightly_tag }}
+          name: ${{ steps.release_meta.outputs.nightly_name }}
           body_path: /tmp/release_notes.md
           prerelease: true
           make_latest: false
