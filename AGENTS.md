@@ -37,10 +37,10 @@ Preserve [COPYING](COPYING), [license texts](LICENSES/), certificates and upstre
 
 Before creating a release tag, match **Documentation**, **Sphinx compatibility** and **Kernel Image** to the exact candidate SHA. Pushing a `v*` tag can publish immediately. The release workflow excludes tags matching `*-rc*`. A manual packaging test must target a branch. Never use a release tag for a test.
 
-## Device hardware, early-boot and safety rules
+## Device and hardware guides
 
-Before modifying kernel configs, charging/display/memory drivers, or testing on a physical RMX3370 (`RMX3370_13.1.0.1100(EX01)`), read these technical runbooks:
+Before changing kernel code, flashing partitions or running commands on a physical RMX3370 (`RMX3370_13.1.0.1100(EX01)`), read these guides:
 
-- [Device, EDL, charging and stealth guardrails](.agents/rules/rmx3370-device-safety.md) — non-negotiable hardware and early-boot boundaries (`CONFIG_LTO_NONE=y`, `JUMP_LABEL=n`, `SHADOW_CALL_STACK=n`, `RANDOM_TRUST_BOOTLOADER=n`, `VBUS <= 9400 mV`, `xbl`/`ddr` off-limits, lost DeepTest token recovery, no autonomous wireless ADB reboot).
-- [RMX3370 kernel development and hardware QA runbook](.agents/skills/rmx3370-kernel-dev-qa/SKILL.md) — Clang `10.0.1` + `KSU_PREINIT` + KPM (`kpimg v0xe00`) build steps, `OPLUS_CHG` / `MP2650` / SDE LTM / `90/10` Global HBM / MGLRU / NTFS3 / ZSTD pitfalls, and live hardware QA checks.
-- [Qualcomm EDL 9008 rescue runbook](.agents/skills/rmx3370-edl-rescue/SKILL.md) — verified RMX3370 UFS 4096-byte sectors, PMIC vs. EDL triage, TWRP BCB `misc` boot flow and Windows/Linux EDL procedures.
+- **[Device and safety limits](.agents/rules/rmx3370-device-safety.md).** Covers bootloader and EDL boundaries, Linux 4.19.157 Clang 10 and KPM constraints, dual-cell battery charging limits, userspace stealth rules and wireless ADB safety.
+- **[Kernel build and verification](.agents/skills/rmx3370-kernel-dev-qa/SKILL.md).** Covers Clang 10.0.1, `KSU_PREINIT` and KPM `0xe00` builds, charging, display, MGLRU, NTFS3 and ZSTD driver notes and post-flash device checks.
+- **[EDL 9008 recovery guide](.agents/skills/rmx3370-edl-rescue/SKILL.md).** Lists verified RMX3370 4096-byte UFS sectors, shutdown versus boot triage, TWRP `misc` BCB booting and Windows and Linux EDL commands.

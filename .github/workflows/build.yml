@@ -221,45 +221,59 @@ jobs:
           set -euo pipefail
           git fetch --tags --quiet || true
           SHORT_SHA="${TARGET_SHA:0:9}"
+          REPO_URL="${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}"
           if [[ "${GITHUB_REF}" == refs/tags/v* ]]; then
             CUR_TAG="${GITHUB_REF#refs/tags/}"
             PREV_TAG=$(git tag --list 'v*' --sort=-v:refname | grep -v -E '(-rc|^'"${CUR_TAG}"'$)' | head -n 1 || true)
-            HEADER="Automated release **${CUR_TAG}** from commit \`${SHORT_SHA}\` (Clang 10.0.1 + KPM \`kpimg v0xe00\`)."
+            INTRO="Linux **4.19.157** for the **realme GT Neo 2** (\`RMX3370\`, \`bitra\`). The reference firmware is \`RMX3370_13.1.0.1100\` on Android 13 and realme UI 4.0."
+            SOURCE_LINK="[Source at ${CUR_TAG}](${REPO_URL}/tree/${CUR_TAG})"
+            COMPARE_TARGET="${CUR_TAG}"
           else
             CUR_TAG="nightly"
             PREV_TAG=$(git tag --list 'v*' --sort=-v:refname | grep -v -- '-rc' | head -n 1 || true)
-            HEADER="Automated rolling build from \`main\` @ \`${SHORT_SHA}\` after CI passed (Clang 10.0.1 + KPM \`kpimg v0xe00\`)."
+            INTRO="Automated CI build of Linux **4.19.157** for the **realme GT Neo 2** (\`RMX3370\`, \`bitra\`) from \`main\` at \`${SHORT_SHA}\`. The reference firmware is \`RMX3370_13.1.0.1100\` on Android 13 and realme UI 4.0. CI compiled the ARM64 Image and packaged it with KPM \`0xe00\`, but this build has not been tested on a phone."
+            SOURCE_LINK="[Source at ${SHORT_SHA}](${REPO_URL}/tree/${TARGET_SHA})"
+            COMPARE_TARGET="${SHORT_SHA}"
           fi
 
           if [[ -n "$PREV_TAG" ]]; then
+            CHANGES_HEADING="## What changed since ${PREV_TAG}"
             CHANGES=$(git log "${PREV_TAG}..HEAD" --no-merges --pretty=format:'- %s (`%h`)' | head -n 25 || true)
-            COMPARE_LINE="**Full Changelog:** https://github.com/${GITHUB_REPOSITORY}/compare/${PREV_TAG}...${SHORT_SHA}"
+            COMPARE_LINK=" · [Compare with ${PREV_TAG}](${REPO_URL}/compare/${PREV_TAG}...${COMPARE_TARGET})"
           else
+            CHANGES_HEADING="## What changed"
             CHANGES=$(git log -n 15 --no-merges --pretty=format:'- %s (`%h`)' || true)
-            COMPARE_LINE=""
+            COMPARE_LINK=""
           fi
           if [[ -z "$CHANGES" ]]; then
-            CHANGES="- No code changes since \`${PREV_TAG}\` (\`${SHORT_SHA}\`)."
+            CHANGES="- No source changes since \`${PREV_TAG}\` (\`${SHORT_SHA}\`)."
           fi
 
           {
-            echo "${HEADER}"
+            echo "${INTRO}"
             echo ""
-            echo "**Build log:** ${BUILD_URL}"
+            echo "**[Download the kernel ZIP](${REPO_URL}/releases/download/${CUR_TAG}/kernel_rmx3370-rui4-4.19.157.zip)** · [SHA256SUMS.txt](${REPO_URL}/releases/download/${CUR_TAG}/SHA256SUMS.txt) · [Build log](${BUILD_URL})"
             echo ""
-            echo "## What's Changed"
+            echo "> [!WARNING]"
+            echo "> Check your model and firmware before flashing. The [installer](https://github.com/hongphong5115/rmx3370_misc/tree/main/anykernel) skips the device check. It repacks \`boot\` and can disable Android Verified Boot on \`vbmeta\`, \`vbmeta_system\` and \`vbmeta_vendor\`. Restoring \`boot\` alone may leave verification disabled. Back up your data and keep the original partition images and a recovery plan ready."
+            echo ""
+            echo "${CHANGES_HEADING}"
             echo ""
             echo "${CHANGES}"
-            if [[ -n "$COMPARE_LINE" ]]; then
-              echo ""
-              echo "${COMPARE_LINE}"
-            fi
+            echo ""
+            echo "## Installation"
+            echo ""
+            echo "1. [Verify the ZIP](${REPO_URL}/blob/main/docs/VERIFY.md) against the checksum below. GitHub’s source archives contain the source tree, so select \`kernel_rmx3370-rui4-4.19.157.zip\` for installation."
+            echo "2. In **SukiSU Manager**, set **KPM** to **Kernel**, choose the verified ZIP and reboot when installation finishes."
+            echo "3. Check the first boot before adding modules. If you use NoMount, keep its **2.4.1** userspace module."
             echo ""
             echo "## SHA-256"
             echo ""
             echo '```text'
             cat dist/SHA256SUMS.txt
             echo '```'
+            echo ""
+            echo "${SOURCE_LINK}${COMPARE_LINK} · [Build guide](${REPO_URL}/blob/main/Documentation/rmx3370/build.md) · [Ask a question](${REPO_URL}/discussions/categories/q-a) · [Report a bug](${REPO_URL}/issues/new?template=bug_report.yml)"
           } > /tmp/release_notes.md
           cat /tmp/release_notes.md
 
