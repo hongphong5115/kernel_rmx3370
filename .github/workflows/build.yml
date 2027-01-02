@@ -17,16 +17,32 @@ on:
     tags:
       - "v*"
       - "!*-rc*"
+  workflow_run:
+    workflows: ["CI"]
+    types: [completed]
+    branches: [main]
 
 permissions:
   contents: write
 
+concurrency:
+  group: build-release-${{ github.event_name == 'workflow_run' && 'nightly' || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'workflow_run' }}
+
 jobs:
   build:
+    if: >-
+      github.event_name != 'workflow_run' ||
+      (github.event.workflow_run.event == 'push' &&
+       github.event.workflow_run.head_branch == 'main' &&
+       github.event.workflow_run.conclusion == 'success')
     runs-on: ubuntu-22.04
     steps:
       - name: Checkout kernel source
         uses: actions/checkout@v7
+        with:
+          ref: ${{ github.event_name == 'workflow_run' && github.event.workflow_run.head_sha || github.sha }}
+          persist-credentials: false
 
       - name: Install build dependencies
         run: |
@@ -49,7 +65,7 @@ jobs:
         uses: actions/cache@v6
         with:
           path: ~/.ccache
-          key: ccache-rmx3370-419-clang10-${{ github.sha }}
+          key: ccache-rmx3370-419-clang10-${{ github.event_name == 'workflow_run' && github.event.workflow_run.head_sha || github.sha }}
           restore-keys: |
             ccache-rmx3370-419-clang10-
 
@@ -85,7 +101,7 @@ jobs:
           ls -lh out/arch/arm64/boot/Image
 
       - name: Patch Image with SukiSU KPM (kpimg v0xe00)
-        if: ${{ inputs.enable_kpm == true || startsWith(github.ref, 'refs/tags/') }}
+        if: ${{ inputs.enable_kpm == true || startsWith(github.ref, 'refs/tags/') || github.event_name == 'workflow_run' }}
         run: |
           KPM_SHA="4ee085a39e3c95e44c9cac7af040e83bf926e6fa"
           mkdir -p /tmp/kpm
@@ -199,4 +215,24 @@ jobs:
         if: startsWith(github.ref, 'refs/tags/v')
         uses: softprops/action-gh-release@v3
         with:
+          files: dist/*
+
+      - name: Update rolling nightly tag to verified CI commit
+        if: github.event_name == 'workflow_run'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TARGET_SHA: ${{ github.event.workflow_run.head_sha }}
+        run: |
+          gh api -X PATCH "repos/${GITHUB_REPOSITORY}/git/refs/tags/nightly" -f sha="$TARGET_SHA" -F force=true 2>/dev/null || \
+          gh api -X POST "repos/${GITHUB_REPOSITORY}/git/refs" -f ref="refs/tags/nightly" -f sha="$TARGET_SHA"
+
+      - name: Publish rolling nightly GitHub Release after CI passes
+        if: github.event_name == 'workflow_run'
+        uses: softprops/action-gh-release@v3
+        with:
+          tag_name: nightly
+          name: "RMX3370 Kernel (CI Nightly)"
+          body: "Automated build from `main` @ `${{ github.event.workflow_run.head_sha }}` after CI passed (Clang 10.0.1 + KPM `kpimg v0xe00`)."
+          prerelease: true
+          make_latest: false
           files: dist/*
