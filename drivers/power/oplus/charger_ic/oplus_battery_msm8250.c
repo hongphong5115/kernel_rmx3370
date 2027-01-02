@@ -16712,7 +16712,8 @@ static int oplus_request_high_pd(int target_ma, int use_pps)
 	int ret = -EINVAL;
 	int fixed_ma = min(target_ma, OPLUS_FC_PD_FIXED_MAX_MA);
 
-	if (use_pps && oplus_pdo_prefer_pps(OPLUS_FC_PD_PPS_VBUS_MV)) {
+	if (use_pps && (oplus_fc_pd_should_force_pps() ||
+			oplus_pdo_prefer_pps(OPLUS_FC_PD_PPS_VBUS_MV))) {
 		ret = oplus_pdo_select_pps(OPLUS_FC_PD_PPS_VBUS_MV, target_ma);
 		if (!ret)
 			return 0;
@@ -16784,9 +16785,10 @@ int oplus_chg_set_pd_config()
 			ret = 0;
 		}
 	} else {
-		/* Fast path 1: already Fixed 9V and no higher-power PPS upgrade available */
+		/* Fast path 1: already Fixed 9V and no PPS upgrade requested */
 		if (active_mode == OPLUS_PD_MODE_FIXED_9V &&
-		    (!use_pps || !oplus_pdo_prefer_pps(OPLUS_FC_PD_PPS_VBUS_MV))) {
+		    (!use_pps || (!oplus_fc_pd_should_force_pps() &&
+				  !oplus_pdo_prefer_pps(OPLUS_FC_PD_PPS_VBUS_MV)))) {
 			ret = 0;
 			goto pd_unlock;
 		}

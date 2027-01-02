@@ -2350,6 +2350,28 @@ void mp2650_dump_registers(void)
     }
     dump_count++;
 }
+#ifdef CONFIG_OPLUS_CUSTOM_CHARGE_CTRL
+bool oplus_fc_ic_is_deadband_hiz(void)
+{
+	struct chip_mp2650 *chip = charger_ic;
+	int reg48 = 0, reg13 = 0, rc;
+
+	if (!chip || atomic_read(&chip->charger_suspended) == 1)
+		return false;
+
+	rc = mp2650_read_reg(0x48, &reg48);
+	if (!rc && (reg48 & BIT(0)))
+		return true;
+
+	rc = mp2650_read_reg(REG13_MP2650_ADDRESS, &reg13);
+	if (!rc && ((reg13 & REG13_MP2650_CHARGING_STATUS_MASK) ==
+		    REG13_MP2650_CHARGING_STATUS_NOT_CHARGING))
+		return true;
+
+	return false;
+}
+#endif
+
 bool mp2650_need_to_check_ibatt(void)
 {
     return false;

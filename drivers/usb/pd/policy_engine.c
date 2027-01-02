@@ -5375,6 +5375,9 @@ bool oplus_pdo_prefer_pps(int pps_vbus_mv)
 	best_pps_ma = min(best_pps_ma, OPLUS_FC_PD_MAX_MA);
 	best_fixed9_ma = min(best_fixed9_ma, OPLUS_FC_PD_FIXED_MAX_MA);
 
+	if (best_pps_ma >= OPLUS_FC_PD_PPS_MIN_PREFER_MA)
+		return true;
+
 	return (u64)pps_vbus_mv * best_pps_ma >= (u64)9000 * best_fixed9_ma;
 }
 EXPORT_SYMBOL(oplus_pdo_prefer_pps);

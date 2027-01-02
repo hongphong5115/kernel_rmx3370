@@ -97,7 +97,9 @@ static int fc_pd_thermal_tier = 0;
 static int fc_pd_retry_cnt = 0;
 static bool fc_pd_pps_sync_pending = false;
 static bool fc_pd_vbat_5v_latch = false;
+static bool fc_pd_force_pps = false;
 static int fc_pd_low_headroom_cnt = 0;
+static int fc_pd_pps_stepup_cnt = 0;
 
 static bool oplus_fc_is_pd_subtype(struct oplus_chg_chip *chip)
 {
@@ -190,26 +192,45 @@ bool oplus_fc_pd_should_force_5v(void)
 }
 EXPORT_SYMBOL(oplus_fc_pd_should_force_5v);
 
+bool oplus_fc_pd_should_force_pps(void)
+{
+	return READ_ONCE(fc_pd_force_pps);
+}
+EXPORT_SYMBOL(oplus_fc_pd_should_force_pps);
+
+bool __weak oplus_fc_ic_is_deadband_hiz(void)
+{
+	return false;
+}
+
+void oplus_chg_set_input_current_limit(struct oplus_chg_chip *chip);
+static void oplus_chg_set_charging_current(struct oplus_chg_chip *chip);
+
 /*
- * Prevent MP2650 2S buck/boost dead-band (~1 Hz Hi-Z oscillation) when
- * VBUS (~8.8-9.4V) approaches 2*VBAT on aged/high-IR batteries or high SOC.
- * During Bypass Charging (!chip->mmi_chg), ICHG=0 so VBAT does not spike and
- * we clear the latch to keep full 9V/9.4V PD/PPS available for VSYS.
+ * Two-stage MP2650 2S dead-band protection:
+ * 1) If Fixed 9.0V headroom drops below 300 mV (or MP2650 enters Hi-Z) on an
+ *    adapter that also advertises PPS 9.4V, step up to PPS 9.4V first to gain
+ *    +400 mV headroom without dropping to 5V.
+ * 2) Drop to 5V/3A Boost only if MP2650 actually stalls/enters Hi-Z, headroom
+ *    collapses below 160 mV, or VBAT reaches the ~4.38V CV knee with tight
+ *    headroom. Bypass Charging (!chip->mmi_chg) clears both latches immediately.
  */
 static void oplus_fc_update_pd_vbat_5v_latch(struct oplus_chg_chip *chip)
 {
-	bool high_vbat, tight_headroom;
-	int headroom_mv;
+	bool hw_hiz, deadband, high_vbat;
+	int active_mode, headroom_mv;
 
 	if (!chip || !chip->charger_exist || chip->vbatt_num != 2 ||
 	    !oplus_fc_is_pd_subtype(chip))
 		return;
 
 	if (!chip->mmi_chg) {
-		if (READ_ONCE(fc_pd_vbat_5v_latch))
-			pr_info("oplus_fc: bypass active (mmi_chg=0), releasing PD 5V dead-band latch\n");
+		if (READ_ONCE(fc_pd_vbat_5v_latch) || READ_ONCE(fc_pd_force_pps))
+			pr_info("oplus_fc: bypass active (mmi_chg=0), releasing PD headroom latches\n");
 		WRITE_ONCE(fc_pd_vbat_5v_latch, false);
+		WRITE_ONCE(fc_pd_force_pps, false);
 		fc_pd_low_headroom_cnt = 0;
+		fc_pd_pps_stepup_cnt = 0;
 		return;
 	}
 
@@ -224,20 +245,61 @@ static void oplus_fc_update_pd_vbat_5v_latch(struct oplus_chg_chip *chip)
 		return;
 	}
 
+	if (chip->batt_full || chip->stop_voter) {
+		fc_pd_low_headroom_cnt = 0;
+		fc_pd_pps_stepup_cnt = 0;
+		return;
+	}
+
 	high_vbat = (chip->batt_volt >= OPLUS_FC_PD_TO_5V_VBATT_MV);
 	headroom_mv = chip->charger_volt - (2 * chip->batt_volt);
-	tight_headroom = (chip->charger_volt > 7500 && chip->batt_volt > 3500 &&
-			  headroom_mv < OPLUS_FC_PD_MIN_HEADROOM_MV);
 
 	if (chip->charger_volt > 7500) {
-		if (high_vbat || tight_headroom) {
-			fc_pd_low_headroom_cnt++;
-			if (fc_pd_low_headroom_cnt >= 2 ||
-			    chip->batt_volt >= (OPLUS_FC_PD_TO_5V_VBATT_MV + 50)) {
-				WRITE_ONCE(fc_pd_vbat_5v_latch, true);
-				pr_info("oplus_fc: PD 9V->5V dead-band guard latched (vbus=%dmV vbat=%dmV headroom=%dmV cnt=%d)\n",
+		active_mode = oplus_pdo_get_active_mode(NULL, NULL);
+		hw_hiz = oplus_fc_ic_is_deadband_hiz();
+
+		/* Stage 1: Step up Fixed 9.0V -> PPS 9.4V when adapter supports PPS */
+		if (active_mode == OPLUS_PD_MODE_FIXED_9V &&
+		    !READ_ONCE(fc_pd_force_pps) &&
+		    oplus_pdo_has_pps_cap(OPLUS_FC_PD_PPS_VBUS_MV) &&
+		    (hw_hiz || (chip->batt_volt > 3500 &&
+				headroom_mv < OPLUS_FC_PD_PPS_STEPUP_HEADROOM_MV))) {
+			fc_pd_pps_stepup_cnt++;
+			if (hw_hiz || fc_pd_pps_stepup_cnt >= 2) {
+				WRITE_ONCE(fc_pd_force_pps, true);
+				fc_pd_pps_stepup_cnt = 0;
+				fc_pd_low_headroom_cnt = 0;
+				pr_info("oplus_fc: Fixed 9V tight headroom (vbus=%dmV vbat=%dmV headroom=%dmV hiz=%d), stepping up to PPS %dmV\n",
 					chip->charger_volt, chip->batt_volt,
-					headroom_mv, fc_pd_low_headroom_cnt);
+					headroom_mv, hw_hiz ? 1 : 0,
+					OPLUS_FC_PD_PPS_VBUS_MV);
+				if (chip->chg_ops && chip->chg_ops->oplus_chg_pd_setup) {
+					chip->chg_ops->oplus_chg_pd_setup();
+					oplus_chg_get_charger_voltage();
+					if (oplus_pdo_get_active_mode(NULL, NULL) == OPLUS_PD_MODE_PPS) {
+						oplus_chg_set_charging_current(chip);
+						oplus_chg_set_input_current_limit(chip);
+					}
+				}
+				return;
+			}
+			return;
+		}
+		fc_pd_pps_stepup_cnt = 0;
+
+		/* Stage 2: Drop to 5V/3A Boost only on real Hi-Z or headroom collapse */
+		deadband = hw_hiz ||
+			   (chip->batt_volt > 3500 &&
+			    headroom_mv < OPLUS_FC_PD_MIN_HEADROOM_MV) ||
+			   (high_vbat && headroom_mv < 250);
+		if (deadband) {
+			fc_pd_low_headroom_cnt++;
+			if (fc_pd_low_headroom_cnt >= 2) {
+				WRITE_ONCE(fc_pd_vbat_5v_latch, true);
+				pr_info("oplus_fc: PD->5V dead-band guard latched (vbus=%dmV vbat=%dmV headroom=%dmV hiz=%d cnt=%d)\n",
+					chip->charger_volt, chip->batt_volt,
+					headroom_mv, hw_hiz ? 1 : 0,
+					fc_pd_low_headroom_cnt);
 			}
 		} else {
 			fc_pd_low_headroom_cnt = 0;
@@ -248,6 +310,7 @@ static void oplus_fc_update_pd_vbat_5v_latch(struct oplus_chg_chip *chip)
 			chip->batt_volt, OPLUS_FC_PD_TO_5V_VBATT_MV);
 	} else {
 		fc_pd_low_headroom_cnt = 0;
+		fc_pd_pps_stepup_cnt = 0;
 	}
 }
 #endif
@@ -7884,9 +7947,11 @@ void oplus_chg_variables_reset(struct oplus_chg_chip *chip, bool in)
 	if (!in) {
 		fc_pd_retry_cnt = 0;
 		fc_pd_low_headroom_cnt = 0;
+		fc_pd_pps_stepup_cnt = 0;
 		WRITE_ONCE(fc_pd_thermal_tier, 0);
 		WRITE_ONCE(fc_pd_pps_sync_pending, false);
 		WRITE_ONCE(fc_pd_vbat_5v_latch, false);
+		WRITE_ONCE(fc_pd_force_pps, false);
 		oplus_pdo_stop_pps_keepalive();
 	}
 #endif
@@ -11387,9 +11452,12 @@ static void oplus_chg_pd_stage1(struct oplus_chg_chip *chip)
 #ifdef CONFIG_OPLUS_CUSTOM_CHARGE_CTRL
 			int pd_ret;
 
-			if (!chip->mmi_chg && READ_ONCE(fc_pd_vbat_5v_latch)) {
+			if (!chip->mmi_chg &&
+			    (READ_ONCE(fc_pd_vbat_5v_latch) || READ_ONCE(fc_pd_force_pps))) {
 				WRITE_ONCE(fc_pd_vbat_5v_latch, false);
+				WRITE_ONCE(fc_pd_force_pps, false);
 				fc_pd_low_headroom_cnt = 0;
+				fc_pd_pps_stepup_cnt = 0;
 			}
 			if (!chip->pd_adapter_support_9v || chip->batt_full ||
 			    chip->cool_down_force_5v ||
@@ -11733,6 +11801,8 @@ static void oplus_chg_pdqc_to_normal(struct oplus_chg_chip *chip)
 #ifdef CONFIG_OPLUS_CUSTOM_CHARGE_CTRL
 				WRITE_ONCE(fc_pd_thermal_tier, 0);
 				WRITE_ONCE(fc_pd_pps_sync_pending, false);
+				/* Let 5V VBUS and MP2650 boost settle before AICL sweep */
+				msleep(150);
 #endif
 				oplus_chg_get_charger_voltage();
 				if (chip->chg_ops->set_aicl_point)
